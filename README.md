@@ -187,4 +187,5 @@ The maximum allowed result size is 500 rows. The `max_rows` value caps returned 
 ## Author 
 
 Anurag Tiwari
-Linkedin - `https://www.linkedin.com/in/anurag-tiwari-7a13743ba/`
+
+Linkedin - https://www.linkedin.com/in/anurag-tiwari-7a13743ba/
