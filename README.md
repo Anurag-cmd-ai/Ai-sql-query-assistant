@@ -1,189 +1,190 @@
 # AI SQL Query Assistant
 
-Query a SQLite database in plain English. Gemini generates SQL, the Flask backend runs it, and the React workspace shows the answer and data.
+Ask questions about a SQLite database in plain English. Gemini generates SQL, the Flask backend executes it, and the React frontend displays the answer and results.
 
 ## Features
 
-- Browse tables, columns and row counts.
-- Ask a question with the included t-shirt examples or your own text.
-- Review and edit generated SQL, then run it again.
-- View an English explanation, result metrics, a table, CSV export and an optional bar chart.
+- Browse database tables, columns, and row counts.
+- Generate SQL from a natural-language question using Gemini.
+- Review and edit generated SQL before executing it.
 - Retry a failed generated query once with Gemini.
-- Set the maximum displayed rows.
+- View an English summary, result metrics, and returned rows.
+- Display eligible results as a bar chart and export results to CSV.
+- Set a maximum number of rows to return.
 
-## Stack
+## Tech stack
 
-React, Vite, JavaScript, Tailwind CSS, Axios and Lucide React make up the frontend. Flask, Flask-CORS, SQLAlchemy, Pandas and the Google Gen AI SDK make up the backend. SQLite stores the sample data.
+- **Frontend:** React, Vite, JavaScript, Tailwind CSS, Axios, Lucide React
+- **Backend:** Python, Flask, Flask-CORS, SQLAlchemy, Pandas
+- **AI:** Google Gen AI SDK with Gemini
+- **Database:** SQLite
 
-## Project layout
+## Project structure
 
 ```text
 .
 ├── backend/
 │   ├── database/
-│   │   ├── __init__.py
 │   │   └── db.py
 │   ├── routes/
-│   │   ├── __init__.py
 │   │   ├── database_routes.py
 │   │   └── query_routes.py
 │   ├── services/
-│   │   ├── __init__.py
 │   │   ├── llm_service.py
 │   │   └── query_service.py
-│   ├── __init__.py
+│   ├── .env.example
 │   ├── config.py
-│   ├── run.py
 │   ├── requirements.txt
-│   └── .env.example
+│   └── run.py
 ├── frontend/
-│   ├── src/components/
-│   │   ├── Sidebar.jsx
-│   │   ├── QueryInput.jsx
-│   │   ├── SQLEditor.jsx
-│   │   ├── ResultsTable.jsx
-│   │   ├── ResultSummary.jsx
-│   │   └── Loading.jsx
-│   ├── src/pages/Home.jsx
-│   ├── src/services/
-│   │   ├── api.js
-│   │   └── csv.js
-│   ├── src/App.jsx
-│   ├── src/main.jsx
-│   ├── src/index.css
-│   ├── index.html
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── tests/
+│   │   └── csv.test.js
+│   ├── .env.example
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── vite.config.js
-│   ├── tailwind.config.js
-│   ├── postcss.config.js
-│   ├── vercel.json
-│   ├── .env.example
-│   └── tests/csv.test.js
+│   └── vite.config.js
 ├── sample_db/
 │   ├── tshirt_store_notes.txt
-│   ├── tshirt_store_schema.sql
-│   └── tshirt_store_queries.sql
+│   ├── tshirt_store_queries.sql
+│   └── tshirt_store_schema.sql
 ├── tests/
-│   ├── __init__.py
-│   ├── test_backend.py
-│   └── live_gemini.py
-├── mystore.db
-├── build_sqlite_db.py
-├── render.yaml
+│   ├── live_gemini.py
+│   └── test_backend.py
 ├── .env.example
-└── .gitignore
+├── build_sqlite_db.py
+├── mystore.db
+├── render.yaml
+└── README.md
 ```
 
-The database, sample files and database builder were copied from the original project. The Flask and React files were created for this migration. The local `.env` was also copied for local use and is excluded from Git. The original project folder was left unchanged.
+The application uses `mystore.db`. The notes file provides optional context to Gemini; the SQL files in `sample_db` are reference material.
 
-The two reference SQL files are the original MySQL examples. The running application uses `mystore.db` and SQLite. The optional notes file gives Gemini context about the sample data. A missing notes file is treated as empty.
+## Requirements
 
-## Local setup
+- Python 3.12 or 3.13
+- Node.js 20.19+ or 22.12+
+- A Gemini API key for natural-language queries
 
-Install Python 3.12 or 3.13 and Node.js 20.19+ or 22.12+. On Windows, for example, install Python and Node.js using these commands if they are not already installed.
+## Run locally on Windows
 
-```powershell
-winget install Python.Python.3.13
-winget install OpenJS.NodeJS.LTS
-```
+Run the following commands from the project root in PowerShell.
 
-Open a new PowerShell window in the project directory. Create a Python environment and install the backend packages.
+### 1. Install backend dependencies
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend/requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 ```
 
-Edit `.env` and set `GOOGLE_API_KEY` to your Gemini API key. The other defaults are shown below.
+### 2. Configure the backend
+
+Create or edit `backend\.env`:
+
+```powershell
+notepad .\backend\.env
+```
+
+Add your Gemini API key and the application settings:
 
 ```dotenv
-GOOGLE_API_KEY=your_google_api_key
-GEMINI_MODEL=gemini-2.5-flash
-DB_FILE=mystore.db
-DOMAIN_NOTES_FILE=sample_db/tshirt_store_notes.txt
+GOOGLE_API_KEY="your_real_gemini_api_key"
+GEMINI_MODEL="gemini-2.5-flash"
+DB_FILE="mystore.db"
+DOMAIN_NOTES_FILE="sample_db/tshirt_store_notes.txt"
 ```
 
-Paths are relative to the project root unless absolute. You may also put backend variables in `backend/.env` or set them in the process environment. The supplied SQLite file is included. To rebuild the sample, run `python build_sqlite_db.py`. This replaces the existing sample database.
+Replace the key placeholder with your real key. Keep `.env` files private; do not commit them.
 
-Start the backend from the project root.
+### 3. Start the backend
+
+From the project root:
 
 ```powershell
-python -m backend.run
+.\.venv\Scripts\python.exe -m backend.run
 ```
 
-In a second terminal, install and start the frontend.
+Keep this terminal open. The backend runs at <http://127.0.0.1:5000>. Its API health endpoint is <http://127.0.0.1:5000/api/health>.
+
+### 4. Install and start the frontend
+
+Open a second PowerShell window:
 
 ```powershell
-Set-Location frontend
-npm install
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-npm run dev
+Set-Location "C:\path\to\ai-sql-query-assistant\frontend"
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Open http://localhost:5173. The backend listens at http://localhost:5000. The frontend reads `VITE_API_BASE_URL` from `frontend/.env`.
+Open <http://localhost:5173> in your browser. If PowerShell blocks `npm`, use `npm.cmd` as shown.
 
-## API
+## Tests and production build
 
-| Method | Path | Purpose |
+From the project root, run the backend tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+From the `frontend` directory, run the frontend tests and production build:
+
+```powershell
+npm.cmd test
+npm.cmd run build
+```
+
+The live Gemini integration check requires a valid API key and internet access. Run it from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.live_gemini
+```
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | /api/health | Check the Flask process |
-| GET | /api/database/status | Check the SQLite connection |
-| GET | /api/database/tables | List tables, columns and row counts |
-| GET | /api/database/schema | Return the SQLite schema |
-| POST | /api/query/ask | Generate, run and explain a query |
-| POST | /api/query/execute | Run an edited query |
+| GET | `/api/health` | Check that the backend is running |
+| GET | `/api/database/status` | Check the SQLite connection |
+| GET | `/api/database/tables` | List tables, columns, and row counts |
+| GET | `/api/database/schema` | Return the database schema |
+| POST | `/api/query/ask` | Generate, execute, and explain a query |
+| POST | `/api/query/execute` | Execute edited SQL |
 
-Ask accepts `{"question":"How many shirts are in stock?","max_rows":100}`. Execute accepts `{"sql":"SELECT COUNT(*) AS total FROM t_shirts","max_rows":100}`. Successful query responses contain `question`, `sql`, `answer`, `data`, `columns`, `total_rows`, `execution_time`, `was_fixed` and `error`. Execution time measures the final database query. The row count is the number of returned rows, capped by the setting.
+Example request to generate a query:
 
-## Tests
-
-From the project root with the Python environment active:
-
-```powershell
-python -m unittest discover -s tests -v
-python -m tests.live_gemini
+```json
+{
+  "question": "How many t-shirts are in stock?",
+  "max_rows": 100
+}
 ```
 
-The first command tests Flask, SQLite and the correction flow with mocked Gemini responses. The second sends the sample schema and a question to the configured Gemini service. It requires a working key and network access. Inside `frontend`, run `npm test` for the CSV tests and `npm run build` for the production build.
+Example request to execute SQL:
 
-## Deployment
-
-The repository includes deployment settings for Render and Vercel. The application still needs an independent review of SQL safety and public API protections before public use. The requested additional SQL safety validation has not been implemented.
-
-### Render
-
-1. Connect the repository to Render and create a Blueprint from `render.yaml`, or create a Python web service from the repository root.
-2. Use `pip install -r backend/requirements.txt` as the build command and `gunicorn backend.run:app --bind 0.0.0.0:$PORT` as the start command.
-3. Set `GOOGLE_API_KEY`, `GEMINI_MODEL`, `DB_FILE` and `DOMAIN_NOTES_FILE` in the service environment. The included database and notes work with the example paths.
-4. Check the service's `/api/health` and `/api/database/status` endpoints.
-
-Render's ordinary filesystem is ephemeral. The committed demo database can be read after each deployment. If database changes must persist, attach a Render persistent disk on an eligible service, copy the database to its mount path and set `DB_FILE` to the absolute path on the disk. This application opens SQLite for reading. See [Render persistent disks](https://render.com/docs/disks) and [Flask deployment](https://render.com/docs/deploy-flask).
-
-### Vercel
-
-1. Import the repository into Vercel and choose `frontend` as the root directory.
-2. Select Vite. The build command is `npm run build` and the output directory is `dist`.
-3. Set `VITE_API_BASE_URL` to the Render service URL, for example `https://your-service.onrender.com`.
-4. Deploy after the backend is ready. Redeploy the frontend after changing its environment variable.
-
-See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) and [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables).
-
-## GitHub
-
-Create an empty repository on GitHub. From the project root, run the following commands, replacing the remote URL with your repository URL.
-
-```powershell
-git init
-git add .
-git status
-git commit -m "Migrate SQL assistant to Flask and React"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
+```json
+{
+  "sql": "SELECT COUNT(*) AS total FROM t_shirts",
+  "max_rows": 100
+}
 ```
 
-Check the staged file list before committing. The local `.env` files are excluded by `.gitignore`. If an `origin` remote already exists, use its existing URL or update it with `git remote set-url origin`.
+The maximum allowed result size is 500 rows. The `max_rows` value caps returned results.
 
+## Rebuilding the sample database
+
+`build_sqlite_db.py` recreates `mystore.db` with sample t-shirt and discount data. **Running it replaces the existing database**, so only run it when you intend to rebuild the sample data:
+
+```powershell
+.\.venv\Scripts\python.exe build_sqlite_db.py
+```
+
+## Author 
+
+Anurag Tiwari
+Linkedin - `https://www.linkedin.com/in/anurag-tiwari-7a13743ba/`
