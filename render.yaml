@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ai-sql-query-assistant
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn backend.run:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: DB_FILE
+        value: mystore.db
+      - key: DOMAIN_NOTES_FILE
+        value: sample_db/tshirt_store_notes.txt
